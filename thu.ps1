@@ -1,7 +1,8 @@
 # thử thật trên Windows: mở file cài, bấm nút, lia chuột, chụp hình, gỡ, xem con trỏ cũ có về không
 $ErrorActionPreference = 'Stop'; New-Item -ItemType Directory -Force ra | Out-Null
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
-Add-Type -ReferencedAssemblies System.Drawing.Common, System.Drawing.Primitives, System.Windows.Forms, System.Runtime -TypeDefinition @'
+$thu = @('System.Drawing.Common', 'System.Drawing.Primitives', 'System.Windows.Forms', 'System.Runtime') + @(Get-ChildItem "$PSHOME\System.Private.Windows*.dll", "$PSHOME\System.ComponentModel.Primitives.dll" | ForEach-Object FullName)
+Add-Type -ReferencedAssemblies $thu -TypeDefinition @'
 using System; using System.Runtime.InteropServices; using System.Drawing;
 public static class U {
  [StructLayout(LayoutKind.Sequential)] public struct R { public int l,t,r,b; }
