@@ -41,7 +41,7 @@ Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker -ErrorAction Sile
 $K = 'HKCU:\Control Panel\Cursors'; $cu = Get-ItemProperty $K; $nha = "$env:LOCALAPPDATA\SaoChoi"; "Windows $([Environment]::OSVersion.Version), con trỏ cũ: $($cu.Arrow), cỡ $([U]::Size(32512))"
 Start-Sleep 6; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1   # cửa sổ lạ tự nhảy ra sẽ đè lên nút
 Start-Process .\SaoChoi-Setup.exe; Xem 'cửa sổ cài mở ra' (Doi { [U]::IsWindowVisible([U]::Tim('SaoChoiBang')) }); Start-Sleep 1
-$h = [U]::Tim('SaoChoiBang'); Bam $h 110 280; [U]::Shot("$pwd\ra\1-cai.png"); Bam $h 284 576
+$h = [U]::Tim('SaoChoiBang'); [U]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x13) | Out-Null; Start-Sleep 4; Bam $h 110 280; [U]::Shot("$pwd\ra\1-cai.png"); Bam $h 284 576
 Xem 'đã chép vào máy' (Doi { Test-Path "$nha\SaoChoi.exe" }); Xem 'chạy bản đã cài' (Doi { Get-Process SaoChoi -ErrorAction SilentlyContinue }); Xem 'bảng hiện lại' (Doi { [U]::IsWindowVisible([U]::Tim('SaoChoiBang')) }); Start-Sleep 1
 $n = Get-ItemProperty $K; Xem 'con trỏ là màu ngọc' ($n.Arrow -like '*SaoChoi\ngoc\Arrow.ani'); Xem 'mọi file con trỏ đều có' (-not ('Arrow','Help','AppStarting','Wait','Crosshair','IBeam','NWPen','No','SizeNS','SizeWE','SizeNWSE','SizeNESW','SizeAll','UpArrow','Hand','Pin','Person' | Where-Object { -not (Test-Path $n.$_) }))
 foreach ($c in @{mui=32512;tay=32649;chu=32513;cho=32514}.GetEnumerator()) { "     $($c.Key): $([U]::Size($c.Value))" }; Xem 'Windows nhận cỡ 48' ($n.CursorBaseSize -eq 48)
