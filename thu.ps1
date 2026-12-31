@@ -21,11 +21,12 @@ public static class U {
  [DllImport("gdi32")] public static extern int GetObject(IntPtr h, int n, out BM b);
  [DllImport("user32")] public static extern bool DrawIconEx(IntPtr dc, int x, int y, IntPtr h, int w, int hh, int step, IntPtr br, int f);
  [DllImport("user32")] public static extern IntPtr LoadCursorW(IntPtr h, int id);
+ [DllImport("kernel32")] public static extern void Sleep(int ms);
  public static void Move(int x, int y) { var s = System.Windows.Forms.SystemInformation.VirtualScreen; mouse_event(0xC001, (int)((x*65536L+s.Width/2)/s.Width), (int)((y*65536L+s.Height/2)/s.Height), 0, IntPtr.Zero); }
- public static void Click() { mouse_event(2,0,0,0,IntPtr.Zero); System.Threading.Thread.Sleep(40); mouse_event(4,0,0,0,IntPtr.Zero); }
+ public static void Click() { mouse_event(2,0,0,0,IntPtr.Zero); Sleep(40); mouse_event(4,0,0,0,IntPtr.Zero); }
  public static void Shot(string f) { var s = System.Windows.Forms.SystemInformation.VirtualScreen; using var b = new Bitmap(s.Width, s.Height); using (var g = Graphics.FromImage(b)) { g.CopyFromScreen(0,0,0,0,b.Size); var c = new CI(); c.cb = Marshal.SizeOf(c); GetCursorInfo(ref c); if ((c.flags & 1) != 0) { GetIconInfo(c.h, out var i); var dc = g.GetHdc(); DrawIconEx(dc, c.x-i.xh, c.y-i.yh, c.h, 0,0, 20, IntPtr.Zero, 3); g.ReleaseHdc(dc); } } b.Save(f); }
  public static string Size(int id) { var h = LoadCursorW(IntPtr.Zero, id); GetIconInfo(h, out var i); GetObject(i.color != IntPtr.Zero ? i.color : i.mask, Marshal.SizeOf<BM>(), out var b); return $"{b.w}x{b.h} {b.bpp} bit, điểm bấm {i.xh},{i.yh}"; }
- public static void Sweep(string f) { for (int k=0;k<90;k++) { double e=(double)k/89; Move((int)(120+800*e*e),(int)(620-430*Math.Sin(e*2.6))); System.Threading.Thread.Sleep(7); if (k==82) Shot(f); } }
+ public static void Sweep(string f) { for (int k=0;k<90;k++) { double e=(double)k/89; Move((int)(120+800*e*e),(int)(620-430*Math.Sin(e*2.6))); Sleep(7); if (k==82) Shot(f); } }
 }
 '@
 [U]::SetProcessDpiAwarenessContext([IntPtr]::new(-4)) | Out-Null
