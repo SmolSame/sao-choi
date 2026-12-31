@@ -1,0 +1,24 @@
+name: thử trên Windows
+on: workflow_dispatch
+permissions:
+  contents: write   # bản nháp chỉ đọc được với quyền này
+jobs:
+  thu:
+    strategy:
+      fail-fast: false
+      matrix:
+        may: [windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.may }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release download v1.0 -p SaoChoi-Setup.exe -R ${{ github.repository }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: ./thu.ps1
+        shell: pwsh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: anh-${{ matrix.may }}
+          path: ra/

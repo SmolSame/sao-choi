@@ -1,0 +1,4 @@
+goi/
+*.res
+*.exe
+__pycache__/

@@ -1,0 +1,39 @@
+#include <windows.h>
+#pragma code_page(65001)
+1 ICON "sao-choi.ico"
+1 RT_MANIFEST "sao-choi.manifest"
+100 RCDATA "goi/xanh.goi"
+101 RCDATA "goi/hong.goi"
+102 RCDATA "goi/tim.goi"
+103 RCDATA "goi/ngoc.goi"
+104 RCDATA "goi/lua.goi"
+105 RCDATA "goi/dem.goi"
+200 RCDATA "goi/xanh.xem"
+201 RCDATA "goi/hong.xem"
+202 RCDATA "goi/tim.xem"
+203 RCDATA "goi/ngoc.xem"
+204 RCDATA "goi/lua.xem"
+205 RCDATA "goi/dem.xem"
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "042A04B0"
+  BEGIN
+   VALUE "FileDescription", "Sao Chổi: con trỏ và vệt theo chuột"
+   VALUE "ProductName", "Sao Chổi"
+   VALUE "CompanyName", "SmolSame"
+   VALUE "LegalCopyright", "GPL-3.0. Hình con trỏ: Bibata của ful1e5"
+   VALUE "FileVersion", "1.0"
+   VALUE "ProductVersion", "1.0"
+   VALUE "OriginalFilename", "SaoChoi-Setup.exe"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x042A, 1200
+ END
+END
