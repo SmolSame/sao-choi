@@ -22,6 +22,7 @@ public static class U {
  [DllImport("gdi32")] public static extern int GetObject(IntPtr h, int n, out BM b);
  [DllImport("user32")] public static extern bool DrawIconEx(IntPtr dc, int x, int y, IntPtr h, int w, int hh, int step, IntPtr br, int f);
  [DllImport("user32")] public static extern IntPtr LoadCursorW(IntPtr h, int id);
+ [DllImport("user32")] public static extern bool SetWindowPos(IntPtr h, IntPtr s, int x, int y, int w, int hh, int f);
  [DllImport("kernel32")] public static extern void Sleep(int ms);
  public static void Move(int x, int y) { var s = System.Windows.Forms.SystemInformation.VirtualScreen; mouse_event(0xC001, (int)((x*65536L+s.Width/2)/s.Width), (int)((y*65536L+s.Height/2)/s.Height), 0, IntPtr.Zero); }
  public static IntPtr Tim(string c) { return FindWindowW(c, null); }   // PowerShell đổi $null thành chuỗi rỗng nên phải gọi từ C#
@@ -34,12 +35,12 @@ public static class U {
 [U]::SetProcessDpiAwarenessContext([IntPtr]::new(-4)) | Out-Null
 $loi = 0; function Xem($ten, $dung) { if ($dung) { "OK   $ten" } else { "SAI  $ten"; $script:loi++ } }
 function Doi($k) { for ($i = 0; $i -lt 80; $i++) { if (& $k) { return $true }; Start-Sleep -Milliseconds 100 }; $false }
-function Bam($h, $x, $y) { $p = New-Object U+P; [U]::ClientToScreen($h, [ref]$p) | Out-Null; $t = [U]::GetDpiForWindow($h) / 96; [U]::Move([int]($p.x + $x * $t), [int]($p.y + $y * $t)); Start-Sleep -Milliseconds 150; [U]::Click(); Start-Sleep -Milliseconds 350 }
+function Bam($h, $x, $y) { [U]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x13) | Out-Null   # ghim lên trên, máy ảo Windows 11 hay tự bật Notepad đè lên
+  $p = New-Object U+P; [U]::ClientToScreen($h, [ref]$p) | Out-Null; $t = [U]::GetDpiForWindow($h) / 96; [U]::Move([int]($p.x + $x * $t), [int]($p.y + $y * $t)); Start-Sleep -Milliseconds 150; [U]::Click(); Start-Sleep -Milliseconds 350 }
 Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker -ErrorAction SilentlyContinue | Stop-Process -Force   # màn hình chào của Windows mới che mất cửa sổ
 $K = 'HKCU:\Control Panel\Cursors'; $cu = Get-ItemProperty $K; $nha = "$env:LOCALAPPDATA\SaoChoi"; "Windows $([Environment]::OSVersion.Version), con trỏ cũ: $($cu.Arrow), cỡ $([U]::Size(32512))"
 Start-Sleep 6; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1   # cửa sổ lạ tự nhảy ra sẽ đè lên nút
 Start-Process .\SaoChoi-Setup.exe; Xem 'cửa sổ cài mở ra' (Doi { [U]::IsWindowVisible([U]::Tim('SaoChoiBang')) }); Start-Sleep 1
-for ($i = 0; $i -lt 20; $i++) { Get-Process Notepad -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 500 }   # máy ảo Windows 11 tự bật Notepad
 $h = [U]::Tim('SaoChoiBang'); Bam $h 110 280; [U]::Shot("$pwd\ra\1-cai.png"); Bam $h 284 576
 Xem 'đã chép vào máy' (Doi { Test-Path "$nha\SaoChoi.exe" }); Xem 'chạy bản đã cài' (Doi { Get-Process SaoChoi -ErrorAction SilentlyContinue }); Xem 'bảng hiện lại' (Doi { [U]::IsWindowVisible([U]::Tim('SaoChoiBang')) }); Start-Sleep 1
 $n = Get-ItemProperty $K; Xem 'con trỏ là màu ngọc' ($n.Arrow -like '*SaoChoi\ngoc\Arrow.ani'); Xem 'mọi file con trỏ đều có' (-not ('Arrow','Help','AppStarting','Wait','Crosshair','IBeam','NWPen','No','SizeNS','SizeWE','SizeNWSE','SizeNESW','SizeAll','UpArrow','Hand','Pin','Person' | Where-Object { -not (Test-Path $n.$_) }))
