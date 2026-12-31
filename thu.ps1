@@ -25,6 +25,9 @@ public static class U {
  [DllImport("user32")] public static extern bool SetWindowPos(IntPtr h, IntPtr s, int x, int y, int w, int hh, int f);
  [DllImport("kernel32")] public static extern void Sleep(int ms);
  public static void Move(int x, int y) { var s = System.Windows.Forms.SystemInformation.VirtualScreen; mouse_event(0xC001, (int)((x*65536L+s.Width/2)/s.Width), (int)((y*65536L+s.Height/2)/s.Height), 0, IntPtr.Zero); }
+ [DllImport("user32")] public static extern IntPtr GetForegroundWindow();
+ [DllImport("user32", CharSet=CharSet.Unicode)] public static extern int GetClassNameW(IntPtr h, System.Text.StringBuilder b, int n);
+ public static string Truoc() { var b = new System.Text.StringBuilder(99); GetClassNameW(GetForegroundWindow(), b, 99); return b.ToString(); }
  public static IntPtr Tim(string c) { return FindWindowW(c, null); }   // PowerShell đổi $null thành chuỗi rỗng nên phải gọi từ C#
  public static void Click() { mouse_event(2,0,0,0,IntPtr.Zero); Sleep(40); mouse_event(4,0,0,0,IntPtr.Zero); }
  public static void Shot(string f) { var s = System.Windows.Forms.SystemInformation.VirtualScreen; using var b = new Bitmap(s.Width, s.Height); using (var g = Graphics.FromImage(b)) { g.CopyFromScreen(0,0,0,0,b.Size); var c = new CI(); c.cb = Marshal.SizeOf(c); GetCursorInfo(ref c); if ((c.flags & 1) != 0) { GetIconInfo(c.h, out var i); var dc = g.GetHdc(); DrawIconEx(dc, c.x-i.xh, c.y-i.yh, c.h, 0,0, 20, IntPtr.Zero, 3); g.ReleaseHdc(dc); } } b.Save(f); }
@@ -41,7 +44,9 @@ Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker -ErrorAction Sile
 $K = 'HKCU:\Control Panel\Cursors'; $cu = Get-ItemProperty $K; $nha = "$env:LOCALAPPDATA\SaoChoi"; "Windows $([Environment]::OSVersion.Version), con trỏ cũ: $($cu.Arrow), cỡ $([U]::Size(32512))"
 Start-Sleep 6; (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1   # cửa sổ lạ tự nhảy ra sẽ đè lên nút
 Start-Process .\SaoChoi-Setup.exe; Xem 'cửa sổ cài mở ra' (Doi { [U]::IsWindowVisible([U]::Tim('SaoChoiBang')) }); Start-Sleep 1
-$h = [U]::Tim('SaoChoiBang'); [U]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x13) | Out-Null; Start-Sleep 4; Bam $h 110 280; [U]::Shot("$pwd\ra\1-cai.png"); Bam $h 284 576
+$h = [U]::Tim('SaoChoiBang'); [U]::SetWindowPos($h, [IntPtr](-1), 0, 0, 0, 0, 0x13) | Out-Null; Start-Sleep 3
+[U]::Move(980, 420); Start-Sleep -Milliseconds 200; [U]::Click(); Start-Sleep 1; "     sau cú bấm ra nền: cửa sổ đang chọn là $([U]::Truoc())"   # cú bấm đầu tiên trên máy ảo Windows 11 bị hệ thống nuốt, và cửa sổ cài phải nhận được cú bấm lúc chưa được chọn
+Bam $h 110 280; "     sau cú bấm vào ô màu: $([U]::Truoc())"; [U]::Shot("$pwd\ra\1-cai.png"); Bam $h 284 576
 Xem 'đã chép vào máy' (Doi { Test-Path "$nha\SaoChoi.exe" }); Xem 'chạy bản đã cài' (Doi { Get-Process SaoChoi -ErrorAction SilentlyContinue }); Xem 'bảng hiện lại' (Doi { [U]::IsWindowVisible([U]::Tim('SaoChoiBang')) }); Start-Sleep 1
 $n = Get-ItemProperty $K; Xem 'con trỏ là màu ngọc' ($n.Arrow -like '*SaoChoi\ngoc\Arrow.ani'); Xem 'mọi file con trỏ đều có' (-not ('Arrow','Help','AppStarting','Wait','Crosshair','IBeam','NWPen','No','SizeNS','SizeWE','SizeNWSE','SizeNESW','SizeAll','UpArrow','Hand','Pin','Person' | Where-Object { -not (Test-Path $n.$_) }))
 foreach ($c in @{mui=32512;tay=32649;chu=32513;cho=32514}.GetEnumerator()) { "     $($c.Key): $([U]::Size($c.Value))" }; Xem 'Windows nhận cỡ 48' ($n.CursorBaseSize -eq 48)
